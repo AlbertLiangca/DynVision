@@ -144,13 +144,16 @@ class ConnectionBase(LightningModule):
         device = x.device
         dtype = x.dtype
         if self.source is not None:
-            source_param = next(self.source.parameters())
-            device = source_param.device
-            dtype = source_param.dtype
-            logger.debug(
-                f"Connection: Creating Conv2d with device={device}, dtype={dtype}, "
-                f"in_channels={in_channels}, out_channels={out_channels}"
-            )
+            try:
+                source_param = next(self.source.parameters())
+                device = source_param.device
+                dtype = source_param.dtype
+                logger.debug(
+                    f"Connection: Creating Conv2d with device={device}, dtype={dtype}, "
+                    f"in_channels={in_channels}, out_channels={out_channels}"
+                )
+            except StopIteration:
+                pass
 
         # Create convolution
         conv = nn.Conv2d(
