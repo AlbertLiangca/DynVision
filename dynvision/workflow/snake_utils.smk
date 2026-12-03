@@ -20,6 +20,7 @@ from types import SimpleNamespace
 from itertools import product
 import os
 import subprocess
+import shutil
 import re
 from typing import Dict, List, Optional, Union, Any
 from datetime import datetime
@@ -430,14 +431,25 @@ def get_conda_env() -> tuple[Optional[str], str]:
             - Environment name (or None if not in conda)
             - Environment status string
     """
-    try:
-        env_name = os.environ['CONDA_DEFAULT_ENV']
-        env_status = subprocess.check_output(
-            ['conda', 'info', '--envs']
-        ).decode('utf-8')
-        return env_name, env_status
-    except (KeyError, subprocess.CalledProcessError):
+    env_name = os.environ.get('CONDA_DEFAULT_ENV')
+    if env_name is None:
         return None, "No conda environment active"
+
+    # Resolve the real conda executable. A bare 'conda' fails on Windows,
+    # where it is usually condabin\conda.bat and CreateProcess (no shell)
+    # does not search PATHEXT. CONDA_EXE is set by conda activation on all
+    # platforms; shutil.which honours PATHEXT as a fallback.
+    conda_exe = os.environ.get('CONDA_EXE') or shutil.which('conda')
+    if conda_exe is None:
+        return env_name, "conda executable not found"
+
+    try:
+        env_status = subprocess.check_output(
+            [conda_exe, 'info', '--envs']
+        ).decode('utf-8')
+    except (subprocess.CalledProcessError, OSError):
+        env_status = "Could not query conda environments"
+    return env_name, env_status
 
 
 
