@@ -140,5 +140,77 @@ class DalesLawInhibitory(DL_base):
 
         return x
 
-Class()
+'''
+
+'''
+An alternative implementation of Dale's Law which uses the base RConv2d class and adds the
+inhibitory population as a toggle, as well as adding the long range projections as a toggle.
+
+class RConv2d_DL(Rconv2d):
+
+    def __init__(
+        self,
+        dales_law: Bool = True,
+        long_range_inh = False,
+        **kwargs
+    ):
+    super().__init__()
+    if dales_law:
+        self.parametrization = ExcParametrization()
+        self.I = RConv2d(parametrization=InhParametrization(),**kwargs)
+    else:
+        self.I = None
+
+    self.long_range_inh = long_range_inh
+    
+    def get_hidden_state(self,delay):
+        if self.I is not None and self.long_range_inh:
+            I_h = self.I.get_hidden_state(self,-delay)
+            E_h = self.get_E_hidden_state(self,-delay)
+            return self.combine_signal(I_h,E_h)
+        else:
+            try:
+                return self._hidden_states.get(-delay)
+            except (IndexError, ValueError):
+                # Index out of range - shouldn't happen with our check, but handle gracefully
+                return None
+            
+    def get_E_hidden_state(self,delay):
+        try:
+            return self._hidden_states.get(-delay)
+        except (IndexError, ValueError):
+            # Index out of range - shouldn't happen with our check, but handle gracefully
+            return None
+    
+    def forward_recurrence(self,x,h1,h2):
+        if h1 is None:
+            h1 = self.get_E_hidden_state(1)
+        if h2 is None:
+            h2 = self.I.get_hidden_state(1)
+        
+        out = self.integrate_signal(x,h1)
+        out = self.integrate_signal(out,h2)
+        return out
+        
+    def forward(
+        self,
+        x,
+        h1,
+        h2
+    ):
+        # using mid-recurrence as an example for this
+        if self.I is not None:
+            
+            I_out = self.I.forward_feedforward(x)
+            E_out = self.forward_feedforward(x)
+
+            I_out = self.forward_recurrence(I_out)
+            E_out = self.forward_recurrence(E_out)
+
+            I_out = self.I.forward_feedforward2(I_out)
+            E_out = self.forward_feedforward2(E_out)
+
+            return torch.cat((E_out,I_out),dim=0)
+
+
 '''
