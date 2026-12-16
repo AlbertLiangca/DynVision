@@ -20,8 +20,6 @@ To do:
 
 Where I left off:
     - There is a bug in RConv2d
-    1. Check whether the bug exists on the upstairs machine
-    2. If not, push this code and code on upstairs
     3. If yes, push still, set breakpoints and debug
 '''
 
