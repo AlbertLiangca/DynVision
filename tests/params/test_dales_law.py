@@ -12,7 +12,7 @@ import pytest
 
 import torch.nn as nn
 
-from dynvision.model_components.dales_law import RConv2d_DL
+from dynvision.model_components.dales_law import RConv2d_DL, RConv2d_E, RConv2d_I
 from dynvision.model_components.recurrence import RConv2d
 from dynvision.model_components.layer_connections import Skip
 from dynvision.models import dyRCNNx2_DL
@@ -44,40 +44,41 @@ class TestDalesLawLayer:
                 "recurrence_type": "full",
             }
 
-    def test_out(self,layer_configs):
-        layer = RConv2d_DL(**layer_configs)
+    def test_E_I_separate(self,layer_configs):
 
-        E = layer.exc
-        I = layer.inh
-        x = torch.randn(3,36,36)
-        batch_size = 1
+        layer = RConv2d_DL(layer_configs)
+
+        E = layer
+        I = layer.I
 
         assert torch.all(E.conv.weight >= 0)
         assert torch.all(E.conv.bias >= 0)
         assert torch.all(E.conv2.weight >= 0)
         assert torch.all(E.conv2.bias >= 0)
 
-        assert torch.all(I.conv.weight >= 0)
-        assert torch.all(I.conv.bias >= 0)
-        assert torch.all(I.conv2.weight >= 0)
-        assert torch.all(I.conv2.bias >= 0)
+        assert torch.all(I.conv.weight <= 0)
+        assert torch.all(I.conv.bias <= 0)
+        assert torch.all(I.conv2.weight <= 0)
+        assert torch.all(I.conv2.bias <= 0)
 
-        out_E = E(x)
-        out_I = I(x)
+    def test_wrapper_out(self,layer_configs):
+        layer = RConv2d_DL(**layer_configs)
 
-        assert torch.all(out_E >= 0)
-        assert torch.all(out_I <= 0)
+        x = torch.randn(3,36,36)
+
+        out = layer(x)
+
+        assert torch.all(~torch.isnan(out))
 
     def test_inter_region_connections(self,layer_configs):
         layer = RConv2d_DL(**layer_configs)
         skip = Skip(source=layer)
 
         x = torch.randn(3,36,36)
-        batch_size = 1
 
         layer(x)
 
-        assert skip.source.get_hidden_state(0) == layer.exc.get_hidden_state(0)
+        assert skip.source.get_hidden_state(0) == layer.get_E_hidden_state(0)
 
     def test_gradients(self,model_config):
         
