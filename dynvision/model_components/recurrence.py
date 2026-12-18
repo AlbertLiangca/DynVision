@@ -1109,6 +1109,7 @@ if __name__ == "__main__":
                 in_channels=input_shape[0],
                 out_channels=6,
                 kernel_size=3,
+                stride=1,
                 dim_y=input_shape[1],
                 dim_x=input_shape[2],
             )
@@ -1116,6 +1117,8 @@ if __name__ == "__main__":
             model = module()
         elif class_name == "SelfConnection":
             model = module()
+        elif class_name == "RConv2d":
+            pass
         else:
             model = module(in_channels=input_shape[0], kernel_size=3)
 
@@ -1125,7 +1128,11 @@ if __name__ == "__main__":
 
         # Print model summary
         if class_name not in ["SelfConnection", "InputAdaption"]:
-            print(summary(model, input_shape))
+            try:
+                print(summary(model, input_shape))
+            except RuntimeError:
+                print(model.device)
+                print(*(f'{name}, {p.get_device()}' for name,p in model.named_parameters()))
 
         # Generate random input
         if class_name == "InputAdaption":

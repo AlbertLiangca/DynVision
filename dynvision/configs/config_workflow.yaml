@@ -1,8 +1,8 @@
 # Workflow parameters - running rule all
 model_name: 
-  - DyRCNNx8
+  # - DyRCNNx8
   # - DyRCNNx4
-  # - DyRCNNx2
+   - DyRCNNx2
   # - AlexNet
   # - CorNetRT
   # - CordsNet
@@ -20,7 +20,6 @@ init_with_pretrained: False
 status: [trained-best] #, trained-epoch=299]
 
 model_args:
-  tsteps: 20
   dt: 2
   tau: 5
   tff: 0
@@ -33,21 +32,21 @@ model_args:
   rctype: 'full'
   rctarget: 'output'
   skip: 'true'
-  feedback: 'false'
+  feedback: 'true'
 
 category:
-  - activityloss
+  #- activityloss
   # - pattern
-  - tsteps
+  # - tsteps
   # - idle
-  - lossrt
+  #- lossrt
   # - tau
   # - trc
   # - tff
-  - tsk
-  - skip
+  #- tsk
+  #- skip
   # - feedback
-  - rctype
+  # - rctype
   - rctarget
 
 data_name: imagenette
@@ -65,11 +64,11 @@ data_group: "all"
 # data_group: "invertebrates"  # cifar100
 
 experiment: 
-  - uniformnoise
-  - uniformnoiseffonly
-  - contrast
-  - duration
-  - interval
+  #- uniformnoise
+  #- uniformnoiseffonly
+  #- contrast
+  # - duration
+  #- interval
   - response
   # - responseffonly
   # - stability

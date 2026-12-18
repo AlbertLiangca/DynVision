@@ -19,8 +19,11 @@ To do:
     - After I can make it run, I need to refactor it to use a strategy implementation
 
 Where I left off:
-    - There is a bug in RConv2d
-    3. If yes, push still, set breakpoints and debug
+    - We need to walk through every single function implemented in RConv2d and check that it works with Dale's Law,
+      if it doesn't, we need to reimplement it.
+    1. Get your notebook
+    2. Walk through each function name you wrote down, and check it over
+    3. If it works, cross it off.
 '''
 
 class ExcParametrization(nn.Module):
@@ -273,3 +276,42 @@ class RConv2d_DL(Rconv2d):
 
         return self.integrate_E_I_signal(x_E,x_I)
 
+    def delay(
+        self, x: torch.Tensor, delay_feedforward: Optional[int] = None
+    ) -> torch.Tensor:
+        """
+        Apply delay operation: store current state and retrieve delayed state.
+
+        This method handles the feedforward delay by storing the current activation
+        in the hidden state buffer and retrieving a delayed version for feedforward
+        to the next layer.
+
+        Args:
+            x: Current activation to store
+            delay_feedforward: Optional override for feedforward delay in timesteps.
+                             If None, uses layer's t_feedforward parameter.
+
+        Returns:
+            Delayed activation for feedforward to next layer
+        """
+        # Determine delay amount
+        if delay_feedforward is not None:
+            # Use provided delay
+            delay = delay_feedforward
+        elif hasattr(self, "t_feedforward"):
+            # Use per-layer t_feedforward if defined
+            delay = int(self.t_feedforward / self.dt)
+        else:
+            # Default to no delay if not specified
+            delay = 0
+
+        # Retrieve delayed state before updating with current state
+        if delay > 0:
+            out = self.get_hidden_state(delay)
+        else:
+            out = x
+
+        # Store current state
+        self.set_hidden_state(x)
+
+        return out

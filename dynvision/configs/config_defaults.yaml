@@ -54,7 +54,7 @@ test:
     pin_memory: true             # Pin memory for faster GPU transfer
     drop_last: true              # Consistent batch sizes
     prefetch_factor: null        # Disable prefetching
-    num_workers: 4               # Moderate parallelism
+    num_workers: 10               # Moderate parallelism
     batch_size: 32               # Smaller batch size for testing
   
   # Trainer configuration for testing
@@ -62,7 +62,7 @@ test:
     devices: 1                   # Single device for determinism
     num_nodes: 1                 # Single node
     strategy: "auto"             # Automatic strategy selection
-    accelerator: "auto"          # Automatic accelerator selection
+    accelerator: "gpu"          # Automatic accelerator selection
     logger: null                 # No training logger
     enable_checkpointing: false  # No checkpoints during testing
     enable_progress_bar: true    # Show testing progress

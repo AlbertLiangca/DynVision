@@ -5,6 +5,12 @@ include: "snake_processing.smk"
 include: "snake_visualizations.smk"
 include: "snake_experiments.smk"
 
+'''
+Where I left off:
+    - We need to install WSL to be able to properly run some of these rules, otherwise they will explode.
+    1. Ask Dad for help
+    2. 
+'''
 
 rule all:
     """Default target: generate all figures (hierarchical structure).
